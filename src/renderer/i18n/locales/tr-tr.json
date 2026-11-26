@@ -1712,6 +1712,7 @@
   "error.http.502": "Ağ geçidi hatası. Lütfen daha sonra tekrar deneyin",
   "error.http.503": "Hizmet kullanılamıyor. Lütfen daha sonra tekrar deneyin",
   "error.http.504": "Ağ geçidi zaman aşımına uğradı. Lütfen daha sonra tekrar deneyin",
+  "error.image_payload_rejection_detail": "Sağlayıcı bu isteği görüntü boyutu nedeniyle reddetti. Önceki turlardaki görüntüler tekrar dahil edilebilir. Yeni bir konuşma başlatın ve yeniden eklerseniz daha küçük görüntüler kullanın. Sağlayıcı mesajı: {{reason}}",
   "error.image_unreadable_for_non_vision_model": "Seçilen model görüntü girişi için yapılandırılmamış ve Cherry Studio ekteki dosyadan okunabilir metin çıkaramadı. Sağlayıcı Ayarları'nda bu model için Vision özelliğini etkinleştirin, görüntü işleyebilen başka bir model seçin veya görüntüyü kaldırıp tekrar deneyin.",
   "error.lastError": "Son Hata",
   "error.maxEmbeddingsPerCall": "Çağrı Başına Maksimum Gömme Sayısı",

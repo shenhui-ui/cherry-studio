@@ -1712,6 +1712,7 @@
   "error.http.502": "网关错误，请稍后再试",
   "error.http.503": "服务不可用，请稍后再试",
   "error.http.504": "网关超时，请稍后再试",
+  "error.image_payload_rejection_detail": "提供商因图片大小拒绝了此请求。之前轮次的图片可能会再次包含在请求中。请开始新对话，如果再次附加图片，请使用更小的图片。提供商消息：{{reason}}",
   "error.image_unreadable_for_non_vision_model": "当前模型未配置图片输入能力，且 Cherry Studio 未能从附件中识别出有效文字。请前往提供商设置，在该模型的输入模态中启用“视觉”，或选择其他视觉模型、移除图片后重试。",
   "error.lastError": "最后错误",
   "error.maxEmbeddingsPerCall": "每次调用的最大嵌入",

@@ -1714,6 +1714,7 @@
   "error.http.502": "Chyba brány. Zkuste to prosím později",
   "error.http.503": "Služba není dostupná. Zkuste to prosím později",
   "error.http.504": "Vypršel časový limit brány. Zkuste to prosím později",
+  "error.image_payload_rejection_detail": "Poskytovatel požadavek odmítl kvůli velikosti obrázků. Obrázky z předchozích tahů mohou být znovu zahrnuty. Začněte novou konverzaci a při opětovném připojení použijte menší obrázky. Zpráva poskytovatele: {{reason}}",
   "error.image_unreadable_for_non_vision_model": "Vybraný model nemá nastavený vstup obrázků a Cherry Studio z přílohy nedokázalo extrahovat čitelný text. Zapněte pro tento model funkci Vision v nastavení poskytovatele, vyberte jiný model s podporou vidění, nebo obrázek odeberte a zkuste to znovu.",
   "error.lastError": "Poslední chyba",
   "error.maxEmbeddingsPerCall": "Maximum embeddingů na volání",

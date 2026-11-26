@@ -1712,6 +1712,7 @@
   "error.http.502": "Errore del gateway. Riprova più tardi",
   "error.http.503": "Servizio non disponibile. Riprova più tardi",
   "error.http.504": "Tempo di attesa del gateway scaduto. Riprova più tardi",
+  "error.image_payload_rejection_detail": "Il provider ha rifiutato la richiesta a causa delle dimensioni delle immagini. Le immagini dei turni precedenti potrebbero essere incluse di nuovo. Inizia una nuova conversazione e usa immagini più piccole se le alleghi di nuovo. Messaggio del provider: {{reason}}",
   "error.image_unreadable_for_non_vision_model": "Il modello selezionato non è configurato per ricevere immagini e Cherry Studio non ha potuto estrarre testo leggibile dall'allegato. Abilita la modalità visiva per questo modello nelle impostazioni del fornitore, scegli un altro modello con capacità visive oppure rimuovi l'immagine e riprova.",
   "error.lastError": "Ultimo errore",
   "error.maxEmbeddingsPerCall": "Numero massimo di embedding per chiamata",
