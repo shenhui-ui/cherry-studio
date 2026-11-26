@@ -61,8 +61,9 @@ export class AgentGlobalSkillService {
    *
    * Without an agent, every installed skill is returned for the global
    * settings catalog and `isEnabled` is false. With `query.agentId`, globally
-   * disabled skills are excluded from the Agent capability catalog; remaining
-   * rows project the `agent_skill` preference (with builtins enabled by default).
+   * disabled skills are excluded from the Agent capability catalog. Globally
+   * enabled skills are enabled for every Agent by default until that Agent has
+   * an explicit `agent_skill` override.
    */
   list(query: ListSkillsQuery = {}): InstalledSkill[] {
     const conditions: SQL[] = []
@@ -96,7 +97,7 @@ export class AgentGlobalSkillService {
     const enabledMap = this.loadEnabledMap(query.agentId)
     return skills.map((s) => ({
       ...s,
-      isEnabled: enabledMap.get(s.id) ?? s.source === 'builtin'
+      isEnabled: enabledMap.get(s.id) ?? s.isGlobalEnabled
     }))
   }
 

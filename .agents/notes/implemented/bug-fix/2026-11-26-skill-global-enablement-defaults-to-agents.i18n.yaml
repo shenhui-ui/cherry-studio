@@ -1,0 +1,5 @@
+# Bilingual-pair consistency record (docs/dev/i18n/README.md).
+# After editing either side, update its counterpart and re-record with:
+#   pnpm docs:check-pairing --write .agents/notes/implemented/bug-fix/2026-11-26-skill-global-enablement-defaults-to-agents.md
+2026-11-26-skill-global-enablement-defaults-to-agents.md: b1c62b5f16db7e00b7c8ae4dd8f6a987b3ccf395
+2026-11-26-skill-global-enablement-defaults-to-agents.zh.md: cf04b32f963505350908da609f17f7c8f2c4060d

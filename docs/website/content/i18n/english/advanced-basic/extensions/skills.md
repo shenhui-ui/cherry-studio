@@ -56,11 +56,11 @@ Provide the Agent with a small sample to check if the steps, output format, and 
 
 | Status | Effect | When to Use |
 | -------- | ------------------------ | ------------------------- |
-| Globally Enabled | Makes the skill appear in the Agent's available skill directory | The skill source is trusted and may be used by one or more Agents |
+| Globally Enabled | Enables the skill for every Agent by default | The skill source is trusted and may be used by one or more Agents |
 | Globally Disabled | Pauses all Agents from using the skill but retains the installed content | Temporary suspension, troubleshooting, or awaiting security checks |
 | Agent Enabled | Allows only the current Agent to load the skill | The process aligns with the current Agent's long-term responsibilities |
 
-Turning off the global switch does not uninstall the skill; after re-enabling it, you must still check the enablement status for each Agent. Uninstalling removes the skill content and cleans up associations.
+An Agent's own switch turns the skill off or back on for that Agent only. That choice is saved when you turn the global switch off and back on. Turning off the global switch does not uninstall the skill. Uninstalling removes the skill content and cleans up associations.
 
 ### Exporting Skills to External Agents
 

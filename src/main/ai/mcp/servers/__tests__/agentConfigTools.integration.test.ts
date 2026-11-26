@@ -646,13 +646,13 @@ describe('Agent create and configure tools', () => {
       })
       expect(previewAgentConfigChange(approvalId).ok).toBe(true)
       const input = prepareAgentConfigApproval(approvalId, { approved: true }).executionInput!()
-      agentGlobalSkillService.upsertJoin('target', USER_SKILL, true)
+      agentGlobalSkillService.upsertJoin('target', USER_SKILL, false)
 
       const result = await callBuiltinTool(assistantServer, 'update_agent', input)
 
       expect(result.isError).toBe(true)
       expect(agentService.getAgent('target')?.description).toBe('Original description')
-      expect(skillEnabledFor('target', USER_SKILL)).toBe(true)
+      expect(skillEnabledFor('target', USER_SKILL)).toBe(false)
     })
 
     it('shows a schedule-only heartbeat change while the heartbeat is off', () => {
