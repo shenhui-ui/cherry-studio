@@ -1,6 +1,6 @@
 import { APICallError, RetryError } from 'ai'
 
-import type { AiStreamRequest } from '@main/ai/types/requests'
+import type { AiStreamRequest } from '@main/ai/types'
 import { getSafeProviderErrorMessage } from '@shared/ai/providerError'
 import type { SerializedError } from '@shared/types/error'
 import { classifyErrorCategory } from '@shared/utils/errorCategory'
