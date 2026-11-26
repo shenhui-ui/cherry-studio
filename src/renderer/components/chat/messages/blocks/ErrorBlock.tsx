@@ -163,10 +163,17 @@ const MessageErrorInfo: React.FC<{
     if (hasAppOwnedI18nKey && !providerId) return t(appOwnedErrorKey)
     if (localModelFailure) {
       const { providerId: failedProviderId, modelId } = localModelFailure
-      if (!modelId) return t('code.select_provider_model')
-      return t('error.diagnosis.model_unavailable', {
-        model: failedProviderId ? `${failedProviderId}/${modelId}` : modelId
-      })
+      if (modelId) {
+        return t('error.diagnosis.model_unavailable', {
+          model: failedProviderId ? `${failedProviderId}/${modelId}` : modelId
+        })
+      }
+      if (failedProviderId) {
+        return t('error.diagnosis.provider_unavailable', {
+          provider: t(getProviderLabelKey(failedProviderId, failedProviderId))
+        })
+      }
+      return t('code.select_provider_model')
     }
     return t(classification.i18nKey, providerId ? { provider: t(getProviderLabelKey(providerId)) } : undefined)
   }, [
