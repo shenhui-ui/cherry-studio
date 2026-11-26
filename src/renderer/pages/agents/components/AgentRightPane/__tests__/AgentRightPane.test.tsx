@@ -55,8 +55,19 @@ const {
   toastErrorMock,
   webviewBrowserMock,
   uiMockState,
-  useAgentMessageListProviderValueMock
+  useAgentMessageListProviderValueMock,
+  contextUsageState
 } = vi.hoisted(() => ({
+  contextUsageState: {
+    value: {
+      percentage: null as number | null,
+      usage: null as Record<string, unknown> | null,
+      maxTokens: null as number | null,
+      measuredAt: null as number | null,
+      stale: false,
+      unavailableReason: null as string | null
+    }
+  },
   desktopState: {
     controls: [] as ComputerUseControl[],
     pending: new Set<string>(),
@@ -451,7 +462,7 @@ vi.mock('@renderer/hooks/agent/useAgentSessionCompaction', () => ({
 }))
 
 vi.mock('@renderer/hooks/agent/useAgentSessionContextUsage', () => ({
-  useAgentSessionContextUsage: () => ({ percentage: null, usage: null })
+  useAgentSessionContextUsage: () => contextUsageState.value
 }))
 
 vi.mock('@renderer/hooks/agent/useAgentSessionBackgroundTasks', () => ({
@@ -509,8 +520,9 @@ vi.mock('motion/react', () => ({
 // would invalidate the provider's scope memo and break render-isolation assertions.
 const stableT = (key: string, values?: Record<string, unknown>) =>
   key === 'agent.right_pane.status.task_progress_compact' ? `Step ${values?.current}/${values?.total}` : key
+const stableI18n = { resolvedLanguage: 'en-US' }
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: stableT })
+  useTranslation: () => ({ t: stableT, i18n: stableI18n })
 }))
 
 import { AgentRightPane, AgentTaskProgressCapsule, useAgentRightPaneActions } from '../AgentRightPane'
@@ -732,6 +744,14 @@ describe('AgentRightPane', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    contextUsageState.value = {
+      percentage: null,
+      usage: null,
+      maxTokens: null,
+      measuredAt: null,
+      stale: false,
+      unavailableReason: null
+    }
     desktopState.controls = []
     desktopState.pending = new Set()
     mockUsePreference.mockImplementation(defaultPreferenceImplementation)
@@ -797,6 +817,39 @@ describe('AgentRightPane', () => {
 
     expect(ipcRequestMock).toHaveBeenCalledWith('ai.agent.session.refresh_context_usage', { sessionId: 'session-a' })
     expect(screen.getByText('agent.right_pane.info.context_details.unavailable')).toBeVisible()
+  })
+
+  it('shows numeric context usage and measurement timestamp in session details after a turn finishes', async () => {
+    const user = userEvent.setup()
+    contextUsageState.value = {
+      percentage: 42,
+      usage: {
+        model: 'claude-sonnet-4-5',
+        revision: 'r1',
+        contextWindow: 100_000,
+        used: { tokens: 42_000, precision: 'reported' },
+        basis: 'last-request'
+      },
+      maxTokens: 100_000,
+      measuredAt: new Date(2026, 10, 26, 11, 45).getTime(),
+      stale: true,
+      unavailableReason: null
+    }
+
+    render(
+      <TestAgentRightPane sessionId="session-a" messages={[]} partsByMessageId={{}}>
+        <AgentRightPane.Shortcuts />
+      </TestAgentRightPane>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'agent.right_pane.tabs.details' }))
+
+    expect(ipcRequestMock).not.toHaveBeenCalledWith('ai.agent.session.refresh_context_usage', expect.anything())
+    expect(screen.getByText('42%')).toBeVisible()
+    expect(screen.queryByText('agent.right_pane.info.context_details.unavailable')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'agent.right_pane.info.context' }))
+    expect(screen.getByText('agent.right_pane.info.context_details.last_measured')).toBeVisible()
   })
 
   it('navigates repeatedly within one file and clears locations for a plain open', async () => {

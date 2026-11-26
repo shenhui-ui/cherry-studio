@@ -1486,6 +1486,8 @@ function AgentFlowRightPanel({ active, panelId, scope }: RightPanelComponentProp
         <AgentContextUsageSummary
           usage={contextUsage.usage}
           percentage={contextUsage.percentage}
+          measuredAt={contextUsage.measuredAt}
+          unavailableReason={contextUsage.unavailableReason}
           showCategories={false}
           className="shrink-0 border-b border-border-subtle px-4 py-2"
         />
@@ -1777,7 +1779,7 @@ function AgentDetailsContent() {
   const actions = useAgentRightPaneActions()
   const details = useAgentSessionDetails()
   const status = useAgentRightPaneStatus()
-  const { usage, percentage } = useAgentSessionContextUsage(sessionId, meta.model)
+  const { usage, percentage, measuredAt, unavailableReason } = useAgentSessionContextUsage(sessionId, meta.model)
   const compaction = useAgentSessionCompaction(sessionId)
   const desktopControls = use(DesktopControlsContext)
   const refreshMissingUsage = useEffectEvent(async (sessionId: string) => {
@@ -1802,6 +1804,8 @@ function AgentDetailsContent() {
           <AgentContextUsageSummary
             usage={usage}
             percentage={percentage}
+            measuredAt={measuredAt}
+            unavailableReason={unavailableReason}
             isCompacting={compaction.status === 'compacting'}
           />
         }

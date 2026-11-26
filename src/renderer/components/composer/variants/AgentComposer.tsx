@@ -476,7 +476,7 @@ interface InnerProps {
 
 function AgentComposerContextUsage({ model, sessionId }: { model?: Model; sessionId: string }) {
   const { t } = useTranslation()
-  const { percentage, usage } = useAgentSessionContextUsage(sessionId, model)
+  const { percentage, usage, measuredAt } = useAgentSessionContextUsage(sessionId, model)
   const compaction = useAgentSessionCompaction(sessionId)
   // Keep the adjacent controls in place while the runtime provides its first reading.
   if (percentage === null || !usage) return <span aria-hidden="true" className="size-5 shrink-0" />
@@ -498,6 +498,7 @@ function AgentComposerContextUsage({ model, sessionId }: { model?: Model; sessio
         <AgentContextUsageSummary
           usage={usage}
           percentage={percentage}
+          measuredAt={measuredAt}
           isCompacting={isCompacting}
           modelName={model?.name}
           showCategories={false}
