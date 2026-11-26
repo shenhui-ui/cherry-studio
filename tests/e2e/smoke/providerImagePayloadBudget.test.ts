@@ -86,7 +86,7 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
     )
     const imageFileBytes = urls.reduce((sum, url) => sum + Buffer.from(url.split(',')[1] ?? '', 'base64').length, 0)
     const textOversize = raw.includes(marker) && urls.length === 0
-    const status = raw.length > limit || textOversize ? 413 : 200
+    const status = imageFileBytes > limit || textOversize ? 413 : 200
     if (textOversize) textControls.push({ status, imageCount: urls.length, bodyBytes: raw.length })
     else requests.push({ status, imageCount: urls.length, imageFileBytes, bodyBytes: raw.length, textOversize })
     if (status === 413) {
@@ -288,14 +288,21 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
       }
       await composer.getByRole('button', { name: 'Send', exact: true }).click()
     }
+    const errors = view.locator('[data-ui~="chat.message"]').filter({ hasText: sentence })
     for (let i = 1; i <= 4; i++) {
       const count = requests.length
       await send(`Image turn ${i}`, true)
       await expect.poll(() => requests.length).toBeGreaterThan(count)
-      await expect.poll(() => requests.at(-1)?.imageCount).toBe(i)
-      expect(requests.at(-1)?.status).toBe(i >= 3 ? 413 : 200)
-      if (i < 3) await expect(view.getByText('Fixture success').last()).toBeVisible()
+      await expect
+        .poll(() => requests.at(-1))
+        .toMatchObject({
+          status: i === 4 ? 413 : 200,
+          imageCount: i,
+          imageFileBytes: i * 8_000_000
+        })
+      if (i < 4) await expect(view.getByText('Fixture success').nth(i - 1)).toBeVisible()
     }
+    await expect(errors).toHaveCount(1)
     const attachmentDigest = async () => {
       const ids = await page
         .locator('[data-ui~="chat.message"]')
@@ -338,7 +345,8 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
     expect(requests.at(-1)).toMatchObject({ status: 413, imageCount: 4, imageFileBytes: 32_000_000 })
     const attachmentAfter = await attachmentDigest()
     expect(attachmentAfter).toBe(attachmentBefore)
-    const errors = view.locator('[data-ui~="chat.message"]').filter({ hasText: sentence })
+    const historyErrorCount = 2
+    await expect(errors).toHaveCount(historyErrorCount)
     const messageWith = (needle: string) => page.locator('[data-ui~="chat.message"]').filter({ hasText: needle }).last()
     const errorText = (message: Locator) => message.locator('.line-clamp-3').first()
     const headline = 'Request content too large, please reduce file or text size'
@@ -377,7 +385,7 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
         evidence,
         JSON.stringify(
           {
-            policy: { maxBodyBytes: limit },
+            policy: { maxDecodedImageFileBytes: limit, textOnlyRejectionMarker: marker },
             requests,
             textControls,
             scenarios,
@@ -414,16 +422,17 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
       body: JSON.stringify(observed.imageRejection),
       contentType: 'application/json'
     })
-    expect(observed.imageRejection).toHaveLength(3)
-    await assertPhase(errors, 3)
+    expect(observed.imageRejection).toHaveLength(historyErrorCount)
+    await assertPhase(errors, historyErrorCount)
     await page.reload()
     const reloadedErrors = page.locator('[data-ui~="chat.message"]').filter({ hasText: sentence })
+    await expect(reloadedErrors).toHaveCount(historyErrorCount)
     await expect(messageWith(headline)).toBeVisible()
     await screenshot('reloaded')
     observed.reloaded = await reloadedErrors.allInnerTexts()
     await testInfo.attach('reloaded-text', { body: JSON.stringify(observed.reloaded), contentType: 'application/json' })
     await writeEvidence()
-    await assertPhase(reloadedErrors, 3)
+    await assertPhase(reloadedErrors, historyErrorCount)
     const runCurrentOnly = async (assistantName: string, key: string) => {
       const assistantRow = page
         .locator('[data-ui~="chat.group-header"]:visible')
@@ -434,7 +443,7 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
       const start = requests.length
       await send(`${key} current images`, true, true)
       await expect.poll(() => requests.length).toBeGreaterThan(start)
-      expect(requests.at(-1)).toMatchObject({ status: 413, imageCount: 4 })
+      expect(requests.at(-1)).toMatchObject({ status: 413, imageCount: 4, imageFileBytes: 32_000_000 })
       const currentErrors = page.locator('[data-ui~="chat.message"]').filter({ hasText: sentence })
       await expect(currentErrors).toHaveCount(1)
       scenarios[key] = { requests: requests.slice(start), errors: await currentErrors.allInnerTexts() }
@@ -443,11 +452,6 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
     }
     await runCurrentOnly(name, 'currentMessageOnly')
     await runCurrentOnly(routerName, 'openrouterCurrentMessageOnly')
-    for (const request of requests) {
-      expect(request.status).toBe(request.bodyBytes <= limit ? 200 : 413)
-    }
-    expect(requests.some((r) => r.imageCount > 0 && r.bodyBytes <= limit && r.status === 200)).toBe(true)
-    expect(requests.some((r) => r.imageCount > 0 && r.bodyBytes > limit && r.status === 413)).toBe(true)
     const refreshedRow = page.locator('[data-ui~="chat.group-header"]:visible').filter({ hasText: name }).first()
     await refreshedRow.hover()
     await refreshedRow.getByRole('button', { name: 'New Chat', exact: true }).click()
@@ -466,6 +470,14 @@ test('image payload recovery survives reload and a fresh chat succeeds', async (
     const freshReply = messageWith('Fixture success')
     await expect(freshReply).toBeVisible()
     for (const fragment of fragments) await expect(freshReply.filter({ hasText: fragment })).toHaveCount(0)
+    for (const request of requests) {
+      expect(request.status).toBe(request.imageFileBytes > limit ? 413 : 200)
+    }
+    for (const control of textControls) {
+      expect(control).toMatchObject({ status: 413, imageCount: 0 })
+    }
+    expect(requests.some((r) => r.imageCount > 0 && r.imageFileBytes <= limit && r.status === 200)).toBe(true)
+    expect(requests.some((r) => r.imageCount > 0 && r.imageFileBytes > limit && r.status === 413)).toBe(true)
     await screenshot('fresh-conversation')
     await writeEvidence()
     await testInfo.attach('evidence', { path: evidence, contentType: 'application/json' })
